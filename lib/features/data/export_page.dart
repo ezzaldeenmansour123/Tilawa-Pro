@@ -25,6 +25,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/theme.dart';
+import '../../core/widgets.dart';
 import '../../data/user_export.dart';
 import '../../data/user_export_io.dart';
 
@@ -164,9 +166,18 @@ class _ExportPageState extends State<ExportPage> {
       final share = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('تم التصدير'),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(radiusCard)),
+          title: const Row(
+            children: [
+              Icon(Icons.check_circle_rounded, color: success),
+              SizedBox(width: 8),
+              Text('تم التصدير'),
+            ],
+          ),
           content: Text(
-              'ملف النسخة الاحتياطية:\n${file.path}\n\nيمكنك مشاركته أو حفظه خارج التطبيق (بريد، تخزين سحابي، جهاز آخر).'),
+              'ملف النسخة الاحتياطية:\n${file.path}\n\nيمكنك مشاركته أو حفظه خارج التطبيق (بريد، تخزين سحابي، جهاز آخر).',
+              style: const TextStyle(fontSize: 13, height: 1.8)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -237,7 +248,15 @@ class _ExportPageState extends State<ExportPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('استيراد نسخة احتياطية'),
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(radiusCard)),
+          title: const Row(
+            children: [
+              Icon(Icons.restore_rounded, color: brandPrimary),
+              SizedBox(width: 8),
+              Text('استيراد نسخة احتياطية'),
+            ],
+          ),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,18 +270,26 @@ class _ExportPageState extends State<ExportPage> {
                     '• سجل: ${data.history.length}\n'
                     '• وسوم: ${data.tags.length} • ملاحظات: ${data.notes.length}\n'
                     '• قرّاء مفضلون: ${data.favReciters.length}\n'
-                    '• ربع الختمة: ${data.khatmahQuarter}'),
+                    '• ربع الختمة: ${data.khatmahQuarter}',
+                    style: const TextStyle(fontSize: 13, height: 1.8)),
                 if (validation.warnings.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text('تحذيرات:\n${validation.warnings.join('\n')}',
-                      style: const TextStyle(color: Colors.orange)),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: goldLight,
+                      borderRadius: BorderRadius.circular(radiusCardSmall),
+                    ),
+                    child: Text('تحذيرات:\n${validation.warnings.join('\n')}',
+                        style: const TextStyle(
+                            fontSize: 13, height: 1.8, color: warning)),
+                  ),
                 ],
                 if (validation.quarantined.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  Text(
-                      'سجلات معزولة (لن تُستورَد): '
-                      '${validation.quarantined.length}',
-                      style: const TextStyle(color: Colors.red)),
+                  ErrorCard(
+                      message: 'سجلات معزولة (لن تُستورَد): '
+                          '${validation.quarantined.length}'),
                 ],
                 const SizedBox(height: 12),
                 const Text('وضع الاستيراد:',
@@ -354,112 +381,119 @@ class _ExportPageState extends State<ExportPage> {
     final current = _current;
     return Scaffold(
       appBar: AppBar(title: const Text('نسخ احتياطي واستعادة')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        const Card(
-          child: Padding(
-            padding: EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('بياناتك ملكك',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                SizedBox(height: 6),
-                Text(
-                    'صدّر بياناتك إلى ملف JSON يمكنك مشاركته أو حفظه خارج التطبيق، واستعدها على أي جهاز. كل شيء محلي — لا حساب ولا خادم.',
-                    style: TextStyle(fontSize: 13, height: 1.9)),
-                SizedBox(height: 6),
-                Text(
-                    'ما يُصدَّر: المفضلة، السجل، الوسوم، الملاحظات، ربع الختمة، القرّاء المفضلون، جاهزية ورش. ما لا يشمله ملف التصدير (صيغة v1): الإعدادات وخطط الحفظ — تبقى محلية على هذا الجهاز.',
-                    style: TextStyle(fontSize: 12, color: Colors.grey, height: 1.8)),
-              ],
-            ),
+      body: ListView(padding: const EdgeInsets.fromLTRB(spacePage, 8, spacePage, 24), children: [
+        TilawaCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 20,
+                    backgroundColor: tealLight,
+                    child: Icon(Icons.backup_rounded, color: teal, size: 22),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text('بياناتك ملكك',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                  'صدّر بياناتك إلى ملف JSON يمكنك مشاركته أو حفظه خارج التطبيق، واستعدها على أي جهاز. كل شيء محلي — لا حساب ولا خادم.',
+                  style: TextStyle(fontSize: 13, height: 1.9)),
+              const SizedBox(height: 6),
+              const Text(
+                  'ما يُصدَّر: المفضلة، السجل، الوسوم، الملاحظات، ربع الختمة، القرّاء المفضلون، جاهزية ورش. ما لا يشمله ملف التصدير (صيغة v1): الإعدادات وخطط الحفظ — تبقى محلية على هذا الجهاز.',
+                  style: TextStyle(fontSize: 12, color: muted, height: 1.8)),
+            ],
           ),
         ),
         if (_error != null) ...[
           const SizedBox(height: 10),
-          Card(
-            color: Colors.red.shade50,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(_error!, style: const TextStyle(fontSize: 13, height: 1.8)),
-            ),
-          ),
+          ErrorCard(message: _error!),
         ],
         if (_notice != null) ...[
           const SizedBox(height: 10),
-          Card(
-            color: Colors.green.shade50,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(_notice!, style: const TextStyle(fontSize: 13, height: 1.8)),
+          Container(
+            padding: const EdgeInsets.all(spaceCard),
+            decoration: BoxDecoration(
+              color: successLight,
+              borderRadius: BorderRadius.circular(radiusCardSmall),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.check_circle_rounded, color: success),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(_notice!,
+                      style: const TextStyle(fontSize: 13, height: 1.8)),
+                ),
+              ],
             ),
           ),
         ],
         const SizedBox(height: 16),
-        const Text('بياناتك الحالية',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SectionHeader(title: 'بياناتك الحالية'),
         const SizedBox(height: 8),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Text(
-                'مفضلة: ${current.favorites.length} • '
-                'سجل: ${current.history.length} • '
-                'وسوم: ${current.tags.length} • '
-                'ملاحظات: ${current.notes.length}\n'
-                'ربع الختمة: ${current.khatmahQuarter} • '
-                'قرّاء مفضلون: ${current.favReciters.length} • '
-                'ورش جاهزة: ${current.warshReady ? 'نعم' : 'لا'}',
-                style: const TextStyle(fontSize: 13, height: 1.9)),
-          ),
+        TilawaCard(
+          child: Text(
+              'مفضلة: ${current.favorites.length} • '
+              'سجل: ${current.history.length} • '
+              'وسوم: ${current.tags.length} • '
+              'ملاحظات: ${current.notes.length}\n'
+              'ربع الختمة: ${current.khatmahQuarter} • '
+              'قرّاء مفضلون: ${current.favReciters.length} • '
+              'ورش جاهزة: ${current.warshReady ? 'نعم' : 'لا'}',
+              style: const TextStyle(fontSize: 13, height: 1.9)),
         ),
         const SizedBox(height: 16),
-        const Text('تصدير',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SectionHeader(title: 'تصدير'),
         const SizedBox(height: 8),
         SizedBox(
           width: double.infinity,
-          child: FilledButton.icon(
+          child: PrimaryButton(
             onPressed: _busy ? null : _export,
-            icon: const Icon(Icons.upload_rounded),
-            label: const Text('تصدير نسخة احتياطية الآن'),
+            icon: Icons.upload_rounded,
+            label: 'تصدير نسخة احتياطية الآن',
           ),
         ),
         const SizedBox(height: 16),
-        const Text('استيراد',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SectionHeader(title: 'استيراد'),
         const SizedBox(height: 8),
         SizedBox(
           width: double.infinity,
-          child: OutlinedButton.icon(
+          child: SecondaryButton(
             onPressed: _busy ? null : _pickAndImport,
-            icon: const Icon(Icons.folder_open_rounded),
-            label: const Text('اختيار ملف نسخة احتياطية من الجهاز'),
+            icon: Icons.folder_open_rounded,
+            label: 'اختيار ملف نسخة احتياطية من الجهاز',
           ),
         ),
         const SizedBox(height: 8),
         const Text(
             'يُتحقق من الملف قبل أي كتابة، وتُعرض أعداده وتحذيراته، والاستبدال الكامل يتطلب تأكيداً صريحاً ويكتب نسخة احتياطية تلقائية لحالتك الحالية أولاً.',
-            style: TextStyle(fontSize: 12, color: Colors.grey, height: 1.7)),
+            style: TextStyle(fontSize: 12, color: muted, height: 1.7)),
         const SizedBox(height: 16),
-        const Text('آخر نسخة احتياطية',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const SectionHeader(title: 'آخر نسخة احتياطية'),
         const SizedBox(height: 8),
         if (_backups.isEmpty)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(14),
-              child: Text(
-                  'لا نسخ احتياطية تلقائية بعد — تُنشأ نسخة تلقائياً قبل أي استبدال كامل.',
-                  style: TextStyle(fontSize: 13, height: 1.8)),
-            ),
+          const TilawaCard(
+            child: Text(
+                'لا نسخ احتياطية تلقائية بعد — تُنشأ نسخة تلقائياً قبل أي استبدال كامل.',
+                style: TextStyle(fontSize: 13, height: 1.8)),
           )
         else
           FutureBuilder<String>(
             future: _fileDate(_backups.first),
-            builder: (c, snap) => Card(
+            builder: (c, snap) => TilawaCard(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: ListTile(
-                leading: const Icon(Icons.history_rounded),
+                leading: const CircleAvatar(
+                  backgroundColor: tealLight,
+                  child: Icon(Icons.history_rounded, color: teal),
+                ),
                 title: Text(_fileName(_backups.first)),
                 subtitle: Text('آخر نسخة تلقائية: ${snap.data ?? ''}'),
                 onTap: () => _previewAndImport(_backups.first),
@@ -468,25 +502,32 @@ class _ExportPageState extends State<ExportPage> {
           ),
         if (_savedExports.isNotEmpty) ...[
           const SizedBox(height: 16),
-          const Text('ملفات تصدير محفوظة في التطبيق',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SectionHeader(title: 'ملفات تصدير محفوظة في التطبيق'),
           const SizedBox(height: 8),
           for (final f in _savedExports)
-            FutureBuilder<String>(
-              future: _fileDate(f),
-              builder: (c, snap) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.description_rounded),
-                  title: Text(_fileName(f)),
-                  subtitle: Text(snap.data ?? ''),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.share_rounded),
-                    tooltip: 'مشاركة',
-                    onPressed: _busy
-                        ? null
-                        : () => Share.shareXFiles([XFile(f.path)]),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: FutureBuilder<String>(
+                future: _fileDate(f),
+                builder: (c, snap) => TilawaCard(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: skyLight,
+                      child: Icon(Icons.description_rounded, color: skyDeep),
+                    ),
+                    title: Text(_fileName(f)),
+                    subtitle: Text(snap.data ?? ''),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.share_rounded),
+                      tooltip: 'مشاركة',
+                      onPressed: _busy
+                          ? null
+                          : () => Share.shareXFiles([XFile(f.path)]),
+                    ),
+                    onTap: () => _previewAndImport(f),
                   ),
-                  onTap: () => _previewAndImport(f),
                 ),
               ),
             ),

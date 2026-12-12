@@ -19,6 +19,23 @@ Sources (all public, with attribution in meta):
 The builder FAILS LOUDLY on any mismatch: 114 surahs, 6,236 ayahs,
 per-surah counts, and every I'jaz quote must be found verbatim
 (normalized) in its referenced ayah range. Nothing is invented.
+
+Lexicon search tables (optional, --lexicon-qac):
+  After the FTS index is built, tools/build_lexicon.py can add the
+  lexicon / lexicon_tafsir / lexicon_extra / lexicon_meta tables
+  (surface -> morphological base, derived from Quranic Arabic Corpus
+  v0.4, GPL — see tools/build_lexicon.py and README.md "المصادر
+  والتراخيص"). The lexicon build needs quran-morphology.txt, which CI
+  must fetch from the PINNED mirror and verify by SHA-256 (the
+  official QAC page requires an e-mail form and returns HTTP 302):
+    curl -L -o quran-morphology.txt \
+      https://raw.githubusercontent.com/mustafa0x/quran-morphology/8f38b39/quran-morphology.txt
+    # expected SHA-256: 742bfac59941b2cb09736d5b7aae694af50792261fb8450cbf6afafcc340645f
+    python3 tools/build_db.py <snapshot-dir> <out.db> --lexicon-qac quran-morphology.txt
+  The build fails if the QAC hash does not match. If the flag is
+  omitted, the DB is built WITHOUT the lexicon tables (old search
+  behaviour) and tools/attach_lexicon.py can add them later from the
+  verified Phase-1 build instead.
 """
 import datetime, glob, hashlib, json, os, re, sqlite3, sys
 
@@ -196,7 +213,7 @@ def load_rows(dirpath, patterns):
     return df.to_dict('records')
 
 
-def build(snapshot, out, qrev, trev):
+def build(snapshot, out, qrev, trev, lexicon_qac=None):
     if os.path.exists(out):
         os.remove(out)
     con = sqlite3.connect(out)
@@ -332,6 +349,19 @@ def build(snapshot, out, qrev, trev):
     cur.execute('CREATE INDEX idx_a_quarter ON ayahs(quarter)')
     cur.execute('CREATE INDEX idx_t_ayah ON tafsir(surah, ayah)')
     con.commit()
+    con.close()
+    if lexicon_qac:
+        # Build the lexicon tables in place (needs quran-morphology.txt;
+        # its SHA-256 is verified inside build_lexicon — see its header).
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import build_lexicon
+        stats = build_lexicon.build_lexicon(out, lexicon_qac)
+        print('lexicon: quran surfaces=%d tafsir surfaces=%d aligned=%d/%d '
+              'anomalies=%d multi-analysis=%d' % (
+                  stats['lexicon_rows'], stats['tafsir_rows'],
+                  stats['aligned_ayahs'], 6236, stats['anomalies'],
+                  stats['multi_analysis']))
+        con = sqlite3.connect(out)
     con.execute('VACUUM')
     con.close()
     h = hashlib.sha256(open(out, 'rb').read()).hexdigest()
@@ -340,6 +370,17 @@ def build(snapshot, out, qrev, trev):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1], sys.argv[2],
-          sys.argv[3] if len(sys.argv) > 3 else QURAN_REV,
-          sys.argv[4] if len(sys.argv) > 4 else TAFSIR_REV)
+    argv = sys.argv[1:]
+    lexicon_qac = None
+    if '--lexicon-qac' in argv:
+        i = argv.index('--lexicon-qac')
+        if i + 1 >= len(argv):
+            print('ERROR: --lexicon-qac needs a path to quran-morphology.txt')
+            sys.exit(1)
+        lexicon_qac = argv[i + 1]
+        del argv[i:i + 2]
+    # argv is now: <snapshot-dir> <out.db> [<quran-rev> [<tafsir-rev>]]
+    build(argv[0], argv[1],
+          argv[2] if len(argv) > 2 else QURAN_REV,
+          argv[3] if len(argv) > 3 else TAFSIR_REV,
+          lexicon_qac=lexicon_qac)
