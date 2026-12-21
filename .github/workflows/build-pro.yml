@@ -43,6 +43,10 @@ name: Build Tilawa Pro APK
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - 'README.md'
+      - '**/*.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
