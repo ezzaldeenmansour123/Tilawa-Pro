@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Builds the Tilawa Pro launcher icon from the mushaf source image.
+"""Builds the Tilawa launcher icon from the mushaf source image.
 
-Source: tools/icon-mushaf.png — an open mushaf (Quran) with gold ornament
-on deep green (chosen by the user 2026-11-25: "صورة مصحف").
+Source: tools/icon-mushaf.png — the official Tilawa icon
+(adopted by the user 2026-12-25).
 The script resizes it (Lanczos) into the Android mipmap densities.
 Usage: python3 tools/make_icon.py android/app/src/main/res
 """

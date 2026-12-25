@@ -1,4 +1,4 @@
-// بحث معجمي (FTS3 — Lexicon) — تلاوة برو.
+// بحث معجمي (FTS3 — Lexicon) — تلاوة.
 //
 // Pure-Dart query builder: normalization + base resolution + FTS5
 // MATCH-expression generation. NO database dependency, so it is

@@ -213,7 +213,7 @@ class NativeMicRecorder {
       throw NativeMicException(
         MicFailureReason.permission,
         'إذن الميكروفون غير ممنوح — فعّله من إعدادات الهاتف '
-        '(الإعدادات ← التطبيقات ← تلاوة برو ← الأذونات ← الميكروفون).',
+        '(الإعدادات ← التطبيقات ← تلاوة ← الأذونات ← الميكروفون).',
       );
     }
     _onFrame = onFrame;

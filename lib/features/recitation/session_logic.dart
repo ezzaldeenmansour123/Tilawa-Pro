@@ -82,7 +82,7 @@ extension MicPermissionStateInfo on MicPermissionState {
           'إذن الميكروفون مرفوض — يمكنك طلبه مجدداً من هنا.',
         MicPermissionState.permanentlyDenied =>
           'إذن الميكروفون مرفوض نهائياً — فعّله من إعدادات الهاتف: '
-          'الإعدادات ← التطبيقات ← تلاوة برو ← الأذونات ← الميكروفون.',
+          'الإعدادات ← التطبيقات ← تلاوة ← الأذونات ← الميكروفون.',
         MicPermissionState.restricted =>
           'الميكروفون مقيّد على هذا الجهاز (سياسة نظام) — لا يمكن بدء التسميع.',
         MicPermissionState.unknown =>
