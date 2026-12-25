@@ -1,6 +1,6 @@
 # تلاوة — TILAWA
 
-<p align="center"><img src="https://pencil-e9558.web.app/assets/tilawa-icon.png?v=3" alt="أيقونة تلاوة" width="160" /></p>
+<p align="center"><img src="https://pencil-e9558.web.app/assets/tilawa-icon.png?v=6" alt="أيقونة تلاوة" width="160" /></p>
 
 تطبيق أندرويد للقرآن الكريم: المصحف العثماني كاملاً دون إنترنت، ثلاثة تفاسير مدمجة، تلاوة صوتية، تسميع ذكي بتصحيح الكلمات، مصحف نصي، تذكير بالورد، ومساعد بحث استرجاعي.
 
